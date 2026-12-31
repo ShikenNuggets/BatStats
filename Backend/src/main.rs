@@ -559,8 +559,21 @@ pub struct OutputType {
     pub oldest_world_records: String,
 }
 
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // Load .env before starting the multi-threaded Tokio runtime.
+    if let Err(err) = dotenvy::dotenv()
+        && !err.not_found()
+    {
+        return Err(format!("Failed to load .env file: {}", err).into());
+    }
+
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()?
+        .block_on(run())
+}
+
+async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let skip_upload = std::env::args().any(|arg| arg == "--skip-upload");
 
     let github_token = if !skip_upload {
