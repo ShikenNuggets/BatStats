@@ -1,6 +1,6 @@
 #![allow(dead_code)]
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::Deserialize;
 
 use crate::speedrun_api::types::traits;
@@ -20,7 +20,7 @@ pub struct User {
     pub weblink: String,
     // TODO - name-styles
     pub role: String,
-    pub signup: Option<DateTime<Utc>>,
+    pub signup: Option<Timestamp>,
     // TODO - location
     // TODO - Twitch
     // TODO - Hitbox

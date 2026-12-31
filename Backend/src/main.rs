@@ -11,7 +11,7 @@ mod utils;
 // const MULTI_GAME_ID: &str = "nd2eyoed";
 // const CATEXT_GAME_ID: &str = "m1mnnv3d";
 
-use chrono::{DateTime, Utc};
+use jiff::{Timestamp, tz::TimeZone};
 use serde::{Deserialize, Serialize, Serializer};
 use tokio::fs;
 
@@ -361,7 +361,7 @@ fn get_overall_mastery(
 pub struct WorldRecordInfo {
     pub player_name: String,
     pub category_name: String,
-    pub date: DateTime<Utc>,
+    pub date: Timestamp,
 }
 
 fn sort_oldest_world_records(world_records: &mut [WorldRecordInfo]) {
@@ -399,10 +399,10 @@ async fn get_oldest_world_records(leaderboards: &Vec<Leaderboard>) -> Vec<WorldR
             }
 
             let date = match wr_run.run.date {
-                Some(naive_date) => DateTime::<Utc>::from_naive_utc_and_offset(
-                    naive_date.and_hms_opt(0, 0, 0).unwrap(),
-                    Utc,
-                ),
+                Some(naive_date) => naive_date
+                    .to_zoned_datetime(TimeZone::UTC)
+                    .unwrap()
+                    .timestamp(),
                 None => continue,
             };
 
@@ -514,7 +514,7 @@ impl Default for DataEntry {
 
 #[derive(Deserialize, Serialize)]
 pub struct MetaData {
-    pub date: DateTime<Utc>,
+    pub date: Timestamp,
 }
 
 #[derive(Default, Deserialize, Serialize)]
@@ -662,7 +662,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let oldest_world_records = get_oldest_world_records(&all_main_boards).await;
     output_data.oldest_world_records = serde_json::to_string(&oldest_world_records).unwrap();
 
-    let meta_data = MetaData { date: Utc::now() };
+    let meta_data = MetaData {
+        date: Timestamp::now(),
+    };
     output_data.meta = serde_json::to_string(&meta_data).unwrap();
 
     let output_path = Path::new("BatStats.json");
@@ -688,6 +690,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use jiff::civil::date;
 
     fn make_leaderboard(runs: Vec<(i32, f64, Vec<&str>)>) -> Leaderboard {
         let runs_json: Vec<serde_json::Value> = runs
@@ -852,20 +855,14 @@ mod tests {
 
     #[test]
     fn test_sort_oldest_world_records_deterministic_tie_order() {
-        let d1 = DateTime::<Utc>::from_naive_utc_and_offset(
-            chrono::NaiveDate::from_ymd_opt(2020, 1, 1)
-                .unwrap()
-                .and_hms_opt(0, 0, 0)
-                .unwrap(),
-            Utc,
-        );
-        let d2 = DateTime::<Utc>::from_naive_utc_and_offset(
-            chrono::NaiveDate::from_ymd_opt(2021, 5, 1)
-                .unwrap()
-                .and_hms_opt(0, 0, 0)
-                .unwrap(),
-            Utc,
-        );
+        let d1 = date(2020, 1, 1)
+            .to_zoned_datetime(TimeZone::UTC)
+            .unwrap()
+            .timestamp();
+        let d2 = date(2021, 5, 1)
+            .to_zoned_datetime(TimeZone::UTC)
+            .unwrap()
+            .timestamp();
 
         let mut records = vec![
             WorldRecordInfo {

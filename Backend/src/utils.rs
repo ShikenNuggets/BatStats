@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use chrono::{Duration, NaiveDate, Utc};
+use jiff::{Timestamp, ToSpan, civil::Date, tz::TimeZone};
 
 use crate::speedrun_api::{
     src_api,
@@ -72,9 +72,9 @@ pub fn get_average_time(leaderboard: &Leaderboard) -> Option<f64> {
     Some(total_time / (leaderboard.runs.len() as f64))
 }
 
-fn is_more_than_n_years_ago(date: &NaiveDate, years: i64) -> bool {
-    let current_date = Utc::now().date_naive();
-    let n_years_ago = current_date - Duration::days(365 * years);
+fn is_more_than_n_years_ago(date: &Date, years: i64) -> bool {
+    let current_date = Timestamp::now().to_zoned_datetime(TimeZone::UTC).date();
+    let n_years_ago = current_date.checked_sub((365 * years).days()).unwrap();
     date < &n_years_ago
 }
 

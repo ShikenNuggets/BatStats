@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::{Timestamp, civil::Date};
 use serde::Deserialize;
 
 use crate::speedrun_api::types::traits;
@@ -33,7 +33,7 @@ pub enum RunStatusType {
 pub struct RunStatus {
     status: RunStatusType,
     examiner: Option<String>,
-    verify_date: Option<DateTime<Utc>>,
+    verify_date: Option<Timestamp>,
 }
 
 #[derive(Clone, Deserialize)]
@@ -87,8 +87,8 @@ pub struct Run {
     pub comment: Option<String>,
     pub status: RunStatus,
     pub players: Vec<RunPlayer>,
-    pub date: Option<NaiveDate>,
-    pub submitted: Option<DateTime<Utc>>,
+    pub date: Option<Date>,
+    pub submitted: Option<Timestamp>,
     pub times: RunTimes,
     pub system: RunSystem,
     pub splits: Option<RunSplits>,

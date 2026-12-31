@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::Deserialize;
 
 use crate::speedrun_api::types::traits::{self};
@@ -44,7 +44,7 @@ pub struct Game {
     pub developers: Vec<String>,
     pub publishers: Vec<String>,
     pub moderators: HashMap<String, String>,
-    pub created: Option<DateTime<Utc>>,
+    pub created: Option<Timestamp>,
     // TODO - Assets
     // TODO - Links
 }
